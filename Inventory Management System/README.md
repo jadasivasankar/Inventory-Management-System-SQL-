@@ -1,85 +1,92 @@
 # Inventory Management System
 
+A Java-based web application to manage inventory items, monitor stock quantities, and maintain item prices using JSP, Servlets, JDBC and MySQL.
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#project-overview)
+2. [Objectives](#objectives)
+3. [Key Features](#key-features)
+4. [Stock Availability Rules](#stock-availability-rules)
+5. [Technology Stack](#technology-stack)
+6. [Application Architecture](#application-architecture)
+7. [Project Structure](#project-structure)
+8. [Database Setup](#database-setup)
+9. [Configuration](#configuration)
+10. [How to Run](#how-to-run)
+11. [Default Admin Login](#default-admin-login)
+12. [Main Application URLs](#main-application-urls)
+13. [Validation Rules](#validation-rules)
+14. [Future Enhancements](#future-enhancements)
+15. [Author](#author)
+
+---
+
 ## Project Overview
 
-The **Inventory Management System** is a Java-based web application
-developed to help an organization maintain and monitor its inventory
-efficiently. It stores important item details such as item name, stock
-quantity, and price in a MySQL database. The system provides an admin
-dashboard to monitor stock levels and perform inventory operations
-through a simple web interface.
+The **Inventory Management System** is a Java-based web application developed to help an organization maintain and monitor its inventory efficiently.
 
-The application follows a layered MVC-style architecture using JSP,
-Servlets, JDBC, DAO, and Service classes. This separation makes the
-application easier to maintain: JSP pages display information, servlets
-handle browser requests, service classes validate input and apply
-business rules, and DAO classes execute SQL queries.
+It stores item details such as item name, stock quantity and price in a MySQL database. The application provides an admin dashboard to monitor stock levels and perform inventory operations through a simple web interface.
 
-The main objective is to reduce manual inventory tracking, make stock
-information easy to access, and help the administrator identify items
-that need attention.
+The application follows a layered MVC-style architecture using JSP, Servlets, JDBC, DAO and Service classes.
+
+## Objectives
+
+- Reduce manual inventory tracking.
+- Maintain item details in a centralized database.
+- Monitor available, low and out-of-stock items.
+- Allow administrators to add, view, update and delete inventory items.
+- Provide normal users with read-only inventory access.
+- Improve inventory accuracy through input validation.
 
 ## Key Features
 
 ### Admin Features
 
--   **Admin login and logout:** Admin can securely access the management
-    pages using a session.
--   **Dashboard:** Displays total items, available items, low-stock
-    items, and out-of-stock items.
--   **Add items:** Admin can add an item by entering its name, quantity,
-    and price.
--   **View/manage items:** Displays the inventory records in a table.
--   **Search items:** Admin can search for items in the displayed list.
--   **Update items:** Admin can edit item details and change stock
-    quantities.
--   **Delete items:** Admin can remove items that are no longer
-    required.
--   **Duplicate-name validation:** Prevents adding another item with an
-    existing name.
--   **Input validation:** Ensures item names are provided, quantity is
-    not negative, and price is greater than zero.
+- Admin login and logout.
+- Dashboard showing total, available, low-stock and out-of-stock items.
+- Add new inventory items.
+- View and manage inventory records.
+- Search items.
+- Update item details and quantities.
+- Delete unnecessary items.
+- Duplicate item-name validation.
+- Input validation for item name, quantity and price.
 
 ### Normal User Features
 
--   **Registration and login:** A user can create an account and log in.
--   **View inventory:** A logged-in user can view item names,
-    quantities, prices, and availability.
--   **Read-only access:** Normal users cannot add, update, or delete
-    inventory items.
-
-> The user role is an additional read-only feature in this
-> implementation. The core inventory-management operations are performed
-> by the admin.
+- User registration and login.
+- View inventory items.
+- View item names, quantities, prices and availability.
+- Read-only access to inventory information.
 
 ## Stock Availability Rules
 
-      Quantity Status
-  ------------ --------------
-             0 Out of Stock
-          1--9 Low Stock
-    10 or more Available
+| Quantity | Status |
+|---|---|
+| 0 | Out of Stock |
+| 1–9 | Low Stock |
+| 10 or more | Available |
 
-Availability is calculated from the item's quantity; it is not stored as
-a separate database column.
+Availability is calculated from the item's quantity and is not stored as a separate database column.
 
 ## Technology Stack
 
-  Layer                   Technology
-  ----------------------- ----------------------------------
-  Frontend                JSP, JSTL, HTML, CSS, JavaScript
-  Backend                 Java, Servlets
-  Database connectivity   JDBC
-  Database                MySQL
-  Web server              Apache Tomcat 9
-  IDE                     Eclipse
+| Layer | Technology |
+|---|---|
+| Frontend | JSP, JSTL, HTML, CSS, JavaScript |
+| Backend | Java, Servlets |
+| Database Connectivity | JDBC |
+| Database | MySQL |
+| Web Server | Apache Tomcat 9 |
+| IDE | Eclipse |
+| Architecture | MVC with DAO and Service layers |
 
 ## Application Architecture
 
-The application uses an MVC-style structure with separate Service and
-DAO layers.
-
-``` text
+```text
 Browser
    |
 JSP Pages (View)
@@ -88,25 +95,28 @@ Authentication Filter
    |
 Servlets (Controller)
    |
-Service Layer (validation and business rules)
+Service Layer
    |
-DAO Layer (SQL queries using JDBC)
+DAO Layer
+   |
+JDBC
    |
 MySQL Database
 ```
 
--   **Model:** `User` and `Item` classes represent application data.
--   **View:** JSP pages display forms, the dashboard, and inventory
-    information.
--   **Controller:** Servlets receive browser requests and coordinate
-    application actions.
--   **Service:** Validates input and applies business rules.
--   **DAO:** Contains database operations and SQL queries.
--   **Filter:** Checks whether a user has an active login session.
+### Architecture Components
+
+- **Model:** User and Item classes represent application data.
+- **View:** JSP pages display forms, dashboards and inventory information.
+- **Controller:** Servlets handle browser requests.
+- **Service:** Handles validation and business rules.
+- **DAO:** Executes SQL queries and database operations.
+- **Filter:** Checks login sessions and access permissions.
+- **JDBC:** Establishes communication between Java and MySQL.
 
 ## Project Structure
 
-``` text
+```text
 InventoryManagement/
 └── src/
     └── main/
@@ -158,110 +168,122 @@ InventoryManagement/
 
 ## Database Setup
 
-1.  Open MySQL Workbench.
-2.  Run the following SQL script:
+1. Open MySQL Workbench.
+2. Create the database and tables using the following SQL script.
 
-``` sql
+```sql
 CREATE DATABASE IF NOT EXISTS inventory_db;
+
 USE inventory_db;
 
 CREATE TABLE IF NOT EXISTS users (
-    id       INT AUTO_INCREMENT PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
-    email    VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL,
-    contact  VARCHAR(15) NOT NULL,
-    role     VARCHAR(10) NOT NULL DEFAULT 'USER'
+    contact VARCHAR(15) NOT NULL,
+    role VARCHAR(10) NOT NULL DEFAULT 'USER'
 );
 
 CREATE TABLE IF NOT EXISTS items (
-    id        INT AUTO_INCREMENT PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     item_name VARCHAR(100) NOT NULL UNIQUE,
-    quantity  INT NOT NULL,
-    price     DECIMAL(10,2) NOT NULL
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL
 );
 
-INSERT INTO users (fullname, email, password, contact, role)
-VALUES ('Inventory Admin', 'admin@inventory.com',
-        'Admin@123', '9999999999', 'ADMIN')
+INSERT INTO users
+(fullname, email, password, contact, role)
+VALUES
+('Inventory Admin', 'admin@inventory.com',
+ 'Admin@123', '9999999999', 'ADMIN')
 ON DUPLICATE KEY UPDATE
-    password = 'Admin@123',
-    role = 'ADMIN';
+password = 'Admin@123',
+role = 'ADMIN';
 ```
 
 ## Configuration
 
-Open `DBConnection.java` and update the MySQL connection details to
-match your computer:
+Open `DBConnection.java` and update your MySQL connection details.
 
-``` java
+```java
 private static final String url =
     "jdbc:mysql://localhost:3306/inventory_db";
+
 private static final String user = "root";
+
 private static final String pwd = "YOUR_MYSQL_PASSWORD";
 ```
 
-Make sure the MySQL Connector/J and JSTL JAR files are available to the
-web application.
+Make sure the MySQL Connector/J and JSTL JAR files are available to the web application.
 
 ## How to Run
 
-1.  Start the MySQL service.
-2.  Create the `inventory_db` database by running the SQL script above.
-3.  Update the database username and password in `DBConnection.java`.
-4.  In Eclipse, configure Apache Tomcat 9 as the project's targeted
-    runtime.
-5.  Make sure the required JAR files are included in the project.
-6.  Right-click the project and select **Run As → Run on Server**.
-7.  Choose **Apache Tomcat 9** and start the application.
-8.  Open `http://localhost:8080/InventoryManagement/` in your browser.
+1. Start the MySQL service.
+2. Execute the database SQL script.
+3. Update the database credentials in `DBConnection.java`.
+4. Open the project in Eclipse.
+5. Configure Apache Tomcat 9 as the targeted runtime.
+6. Add the required JAR files.
+7. Right-click the project.
+8. Select **Run As → Run on Server**.
+9. Choose Apache Tomcat 9.
+10. Open the application in your browser:
+
+```text
+http://localhost:8080/InventoryManagement/
+```
 
 ## Default Admin Login
 
-  Field      Value
-  ---------- -----------------------
-  Email      `siva@inventory.com`
-  Password   `siva@123`
+| Field | Value |
+|---|---|
+| Email | admin@inventory.com |
+| Password | Admin@123 |
 
-Change the sample password before using the application beyond a local
-demonstration. This demo stores passwords as plain text; production
-applications should store securely hashed passwords, for example using
-BCrypt.
+Change the sample password before using the application beyond a local demonstration.
+
+**Security note:** This demo stores passwords as plain text. Production applications should store securely hashed passwords, for example using BCrypt.
 
 ## Main Application URLs
 
-  URL                  Access                    Purpose
-  -------------------- ------------------------- --------------------------
-  `/login.jsp`         Public                    Login page
-  `/register.jsp`      Public                    Registration page
-  `/items/dashboard`   Admin                     View inventory summary
-  `/items/list`        Admin                     Manage inventory items
-  `/items/new`         Admin                     Open the add-item form
-  `/items/edit?id=1`   Admin                     Open an item for editing
-  `/items/view`        Logged-in user or admin   View inventory items
-  `/logout`            Logged-in user or admin   End the session
+| URL | Access | Purpose |
+|---|---|---|
+| `/login.jsp` | Public | Login page |
+| `/register.jsp` | Public | Registration page |
+| `/items/dashboard` | Admin | Inventory dashboard |
+| `/items/list` | Admin | Manage inventory |
+| `/items/new` | Admin | Add new item |
+| `/items/edit?id=1` | Admin | Edit an item |
+| `/items/view` | User/Admin | View inventory |
+| `/logout` | User/Admin | Logout |
 
-Prefix these paths with `http://localhost:8080/InventoryManagement`.
+Prefix these paths with:
+
+```text
+http://localhost:8080/InventoryManagement
+```
 
 ## Validation Rules
 
--   Full name must contain at least 3 characters.
--   Email must have a valid format and must not already be registered.
--   Password must contain at least 8 characters.
--   Contact number must be a valid 10-digit Indian mobile number.
--   Item name is required and must be unique.
--   Quantity cannot be negative.
--   Price must be greater than zero.
+- Full name must contain at least 3 characters.
+- Email must have a valid format and must not already be registered.
+- Password must contain at least 8 characters.
+- Contact number must be a valid 10-digit Indian mobile number.
+- Item name is required and must be unique.
+- Quantity cannot be negative.
+- Price must be greater than zero.
 
 ## Future Enhancements
 
--   Hash passwords using BCrypt.
--   Add pagination and sorting to the item list.
--   Add stock movement history and reports.
--   Export inventory reports to Excel or PDF.
--   Add low-stock notifications.
+- Implement BCrypt password hashing.
+- Add pagination and sorting.
+- Add stock movement history and reports.
+- Export inventory reports to Excel or PDF.
+- Add low-stock notifications.
 
 ## Author
 
-**Jada SivaSankar Reddy**\
-B.E. -- Computer Science and Engineering
+**Jada SivaSankar Reddy**
+
+B.E. – Computer Science and Engineering
